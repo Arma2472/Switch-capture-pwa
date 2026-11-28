@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Switch Capture — Transfère tes captures Nintendo Switch hors ligne</title>
+  <style>
+    :root {
+      --red: #e60012;
+      --red-dark: #b91c1c;
+      --blue: #00c3e3;
+      --bg: #090d16;
+      --surface: #131b2e;
+      --border: #24304d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+
+    body {
+      background: radial-gradient(circle at 20% 0%, rgba(230, 0, 18, 0.18), transparent 40%),
+                  radial-gradient(circle at 80% 10%, rgba(0, 195, 227, 0.15), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .joycon-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .dot-blue { width: 12px; height: 22px; background: var(--blue); border-radius: 6px 2px 2px 6px; }
+    .dot-red { width: 12px; height: 22px; background: var(--red); border-radius: 2px 6px 6px 2px; }
+
+    .badge-offline {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0, 195, 227, 0.12);
+      color: var(--blue);
+      border: 1px solid rgba(0, 195, 227, 0.3);
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+      flex: 1;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 36px 12px 44px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--blue), #ffffff, var(--red));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 600px;
+      margin: 0 auto 32px;
+      color: var(--muted);
+      font-size: 1.08rem;
+      line-height: 1.6;
+    }
+
+    .cta-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-install-main {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px 36px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--red) 0%, #c80010 100%);
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(230, 0, 18, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-install-main:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(230, 0, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-install-main:active {
+      transform: translateY(0);
+    }
+
+    .cta-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .steps-title {
+      text-align: center;
+      font-size: 1.4rem;
+      margin: 24px 0 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .step-num {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      line-height: 30px;
+      text-align: center;
+      border-radius: 8px;
+      background: rgba(230, 0, 18, 0.18);
+      color: #ff4d5a;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--border);
+    }
+
+    footer a { color: var(--blue); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="joycon-dots">
+        <span class="dot-blue"></span>
+        <span class="dot-red"></span>
+      </div>
+      <span>Switch Capture</span>
+    </div>
+    <span class="badge-offline">100 % Hors Ligne (PWA)</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Tes captures Nintendo Switch, <span>sans Internet.</span></h1>
+      <p>
+        Scanne le QR Code Wi-Fi de ta console, connecte-toi en local et sauvegarde tes captures d'écran directement dans ton téléphone grâce à une application web installable.
+      </p>
+
+      <div class="cta-container">
+        <a href="./pwa/index.html?install=1" class="btn-install-main">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Installer l'application
+        </a>
+        <span class="cta-sub">Gratuit • Sans compte • Fonctionne sans réseau mobile ni Wi-Fi Internet</span>
+      </div>
+    </section>
+
+    <h2 class="steps-title">Comment ça marche ?</h2>
+    <section class="grid">
+      <div class="card">
+        <span class="step-num">1</span>
+        <h3>Installe la PWA</h3>
+        <p>Clique sur <strong>Installer l'application</strong> ci-dessus puis ajoute Switch Capture à ton écran d'accueil. Tous les fichiers sont mis en cache sur ton appareil.</p>
+      </div>
+
+      <div class="card">
+        <span class="step-num">2</span>
+        <h3>Scanne le 1er QR Code</h3>
+        <p>Dans l'<strong>Album</strong> de ta Switch, choisis <em>Envoyer vers un smartphone</em> et scanne le QR Code avec l'app pour copier le mot de passe Wi-Fi.</p>
+      </div>
+
+      <div class="card">
+        <span class="step-num">3</span>
+        <h3>Récupère tes captures</h3>
+        <p>Connecte-toi au réseau Wi-Fi de la Switch, ouvre <code>192.168.0.1</code> depuis l'appli et enregistre tes images dans la galerie locale <strong>Mes Captures</strong>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Projet open source hébergé sur <a href="https://github.com/Arma2472/Switch-capture-pwa" target="_blank" rel="noopener">GitHub (Arma2472/Switch-capture-pwa)</a>
+  </footer>
+</body>
+</html>
