@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Switch Capture</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#e60012">
+  <style>
+    :root {
+      --red: #e60012;
+      --blue: #00c3e3;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    header {
+      background: linear-gradient(90deg, var(--red), #b91c1c);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    main { max-width: 720px; margin: 16px auto; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #334155;
+    }
+    h2 { margin-top: 0; font-size: 1.08rem; }
+    ol { padding-left: 20px; line-height: 1.6; color: #cbd5e1; margin: 0; }
+    button, .btn-link {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.92rem;
+      margin-top: 8px;
+      margin-right: 6px;
+    }
+    button.secondary { background: #334155; }
+    button.blue { background: #0284c7; }
+    video { width: 100%; border-radius: 8px; background: #000; margin-top: 10px; display: none; }
+    .wifi-box {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      border-left: 4px solid var(--blue);
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .shot-item {
+      background: #0f172a;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .shot-item img { width: 100%; height: 112px; object-fit: cover; display: block; }
+    .shot-actions { display: flex; justify-content: space-between; padding: 6px; }
+    .shot-actions button { padding: 4px 8px; font-size: 0.75rem; margin: 0; }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+    }
+    nav button { background: transparent; color: #94a3b8; margin: 0; padding: 6px 14px; }
+    nav button.active { color: #fff; border-bottom: 2px solid var(--red); border-radius: 0; }
+    .hidden { display: none; }
+    .status { font-size: 0.88rem; color: #7dd3fc; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Switch Capture</h1>
+    <button id="btn-install" class="secondary" hidden>Installer</button>
+  </header>
+
+  <main>
+    <section id="tab-connect">
+      <div class="card">
+        <h2>1. Afficher le 1er QR Code sur la Switch</h2>
+        <ol>
+          <li>Dans le menu HOME de la Switch, ouvre <strong>Album</strong>.</li>
+          <li>Choisis une capture et appuie sur <strong>Partage et retouche</strong>.</li>
+          <li>Sélectionne <strong>Envoyer vers un smartphone</strong>.</li>
+          <li>Le <strong>1er QR Code</strong> (connexion Wi-Fi) apparaît à l'écran.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>2. Scanner le 1er QR Code Wi-Fi</h2>
+        <p style="color:#cbd5e1;font-size:0.9rem;margin-top:0;">
+          Scanne le QR Code pour lire automatiquement le réseau Wi-Fi et le mot de passe de la Switch.
+        </p>
+        <button id="btn-scan">Scanner le QR Code</button>
+        <button id="btn-stop-scan" class="secondary hidden">Arrêter</button>
+        <video id="camera-preview" playsinline></video>
+        <div id="scan-status" class="status"></div>
+
+        <div id="wifi-result" class="wifi-box hidden">
+          <div><strong>SSID :</strong> <span id="wifi-ssid"></span></div>
+          <div style="margin-top:6px;"><strong>Mot de passe :</strong> <code id="wifi-pass" style="font-size:1.05rem;color:#38bdf8;"></code></div>
+          <button id="btn-copy-pass" class="blue">Copier le mot de passe</button>
+          <p style="font-size:0.84rem;color:#94a3b8;margin-bottom:0;">
+            Connecte ton appareil à ce Wi-Fi dans les paramètres système, puis passe à l'étape 3.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Ouvrir la page Switch et ajouter à Mes Captures</h2>
+        <p style="color:#cbd5e1;font-size:0.9rem;margin-top:0;">
+          Une fois connecté au Wi-Fi de la Switch, ouvre la page des captures, télécharge tes images, puis importe-les ici pour les garder hors ligne.
+        </p>
+        <a href="http://192.168.0.1/index.html" target="_blank" rel="noopener" class="btn-link blue">Ouvrir 192.168.0.1</a>
+        <label class="btn-link" style="cursor:pointer;">
+          Ajouter à Mes Captures
+          <input type="file" id="input-import-1" accept="image/*" multiple hidden>
+        </label>
+        <div id="import-status" class="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Icônes PWA pour GitHub</h2>
+        <p style="color:#cbd5e1;font-size:0.88rem;margin-top:0;">
+          Génère les fichiers <code>icon-192.png</code> et <code>icon-512.png</code> à placer à la racine de ton dépôt GitHub.
+        </p>
+        <button id="btn-gen-icons" class="secondary">Télécharger icon-192.png et icon-512.png</button>
+      </div>
+    </section>
+
+    <section id="tab-gallery" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h2 style="margin:0;">Mes Captures (<span id="shot-count">0</span>)</h2>
+          <label class="btn-link" style="margin:0;cursor:pointer;">
+            + Ajouter
+            <input type="file" id="input-import-2" accept="image/*" multiple hidden>
+          </label>
+        </div>
+        <p style="font-size:0.84rem;color:#94a3b8;">Enregistrées dans IndexedDB sur cet appareil (disponibles hors ligne).</p>
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button id="nav-connect" class="active">Connexion</button>
+    <button id="nav-gallery">Mes Captures</button>
+  </nav>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById("btn-install");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.hidden = false;
+    });
+    btnInstall.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.hidden = true;
+    });
+
+    const tabConnect = document.getElementById("tab-connect");
+    const tabGallery = document.getElementById("tab-gallery");
+    const navConnect = document.getElementById("nav-connect");
+    const navGallery = document.getElementById("nav-gallery");
+
+    navConnect.addEventListener("click", () => {
+      tabConnect.classList.remove("hidden");
+      tabGallery.classList.add("hidden");
+      navConnect.classList.add("active");
+      navGallery.classList.remove("active");
+    });
+    navGallery.addEventListener("click", () => {
+      tabGallery.classList.remove("hidden");
+      tabConnect.classList.add("hidden");
+      navGallery.classList.add("active");
+      navConnect.classList.remove("active");
+      renderGallery();
+    });
+
+    function parseWifiQr(raw) {
+      const ssidMatch = raw.match(/S:([^;]+)/);
+      const passMatch = raw.match(/P:([^;]+)/);
+      if (!ssidMatch) return null;
+      return {
+        ssid: ssidMatch[1],
+        password: passMatch ? passMatch[1] : "(Aucun)"
+      };
+    }
+
+    const btnScan = document.getElementById("btn-scan");
+    const btnStopScan = document.getElementById("btn-stop-scan");
+    const video = document.getElementById("camera-preview");
+    const scanStatus = document.getElementById("scan-status");
+    let stream = null;
+    let scanning = false;
+
+    function stopCamera() {
+      scanning = false;
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      video.style.display = "none";
+      btnStopScan.classList.add("hidden");
+    }
+
+    btnStopScan.addEventListener("click", stopCamera);
+
+    btnScan.addEventListener("click", async () => {
+      if (!("BarcodeDetector" in window)) {
+        scanStatus.textContent = "BarcodeDetector non disponible ici. Utilise Chrome sur Android ou scanne avec l'appareil photo.";
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = stream;
+        await video.play();
+        video.style.display = "block";
+        btnStopScan.classList.remove("hidden");
+        scanStatus.textContent = "Vise le 1er QR Code affiché sur l'écran de ta Switch...";
+        scanning = true;
+
+        const detector = new BarcodeDetector({ formats: ["qr_code"] });
+        const tick = async () => {
+          if (!scanning) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length > 0) {
+              const raw = codes[0].rawValue;
+              const wifi = parseWifiQr(raw);
+              if (wifi) {
+                document.getElementById("wifi-ssid").textContent = wifi.ssid;
+                document.getElementById("wifi-pass").textContent = wifi.password;
+                document.getElementById("wifi-result").classList.remove("hidden");
+                scanStatus.textContent = "QR Code Wi-Fi détecté !";
+                stopCamera();
+                return;
+              }
+            }
+          } catch (_) {}
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      } catch (err) {
+        scanStatus.textContent = "Impossible d'accéder à la caméra : " + err.message;
+      }
+    });
+
+    document.getElementById("btn-copy-pass").addEventListener("click", async () => {
+      const pass = document.getElementById("wifi-pass").textContent;
+      await navigator.clipboard.writeText(pass);
+      scanStatus.textContent = "Mot de passe copié dans le presse-papiers !";
+    });
+
+    function generateIcon(size, filename) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#e60012";
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `bold ${Math.round(size * 0.36)}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("SC", size / 2, size / 2);
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = filename;
+      a.click();
+    }
+
+    document.getElementById("btn-gen-icons").addEventListener("click", () => {
+      generateIcon(192, "icon-192.png");
+      setTimeout(() => generateIcon(512, "icon-512.png"), 200);
+    });
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("SwitchCaptureDB", 1);
+        req.onupgradeneeded = () => {
+          req.result.createObjectStore("captures", { keyPath: "id", autoIncrement: true });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveFiles(fileList) {
+      const db = await openDB();
+      const files = Array.from(fileList || []);
+      for (const file of files) {
+        const dataUrl = await new Promise((res) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(file);
+        });
+        await new Promise((res, rej) => {
+          const tx = db.transaction("captures", "readwrite");
+          tx.objectStore("captures").add({
+            name: file.name,
+            date: new Date().toLocaleDateString("fr-FR"),
+            dataUrl
+          });
+          tx.oncomplete = res;
+          tx.onerror = rej;
+        });
+      }
+      document.getElementById("import-status").textContent = `${files.length} capture(s) ajoutée(s) dans Mes Captures !`;
+      renderGallery();
+    }
+
+    document.getElementById("input-import-1").addEventListener("change", (e) => saveFiles(e.target.files));
+    document.getElementById("input-import-2").addEventListener("change", (e) => saveFiles(e.target.files));
+
+    async function deleteCapture(id) {
+      const db = await openDB();
+      await new Promise((res) => {
+        const tx = db.transaction("captures", "readwrite");
+        tx.objectStore("captures").delete(id);
+        tx.oncomplete = res;
+      });
+      renderGallery();
+    }
+
+    async function renderGallery() {
+      const db = await openDB();
+      const items = await new Promise((res) => {
+        const tx = db.transaction("captures", "readonly");
+        const req = tx.objectStore("captures").getAll();
+        req.onsuccess = () => res(req.result || []);
+      });
+
+      document.getElementById("shot-count").textContent = items.length;
+      const grid = document.getElementById("gallery-grid");
+      grid.innerHTML = "";
+
+      if (!items.length) {
+        grid.innerHTML = `<p style="color:#94a3b8;grid-column:1/-1;">Aucune capture enregistrée pour l'instant.</p>`;
+        return;
+      }
+
+      items.reverse().forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "shot-item";
+        card.innerHTML = `
+          <img src="${item.dataUrl}" alt="${item.name}">
+          <div class="shot-actions">
+            <a href="${item.dataUrl}" download="${item.name}" class="btn-link blue" style="padding:4px 8px;font-size:0.75rem;margin:0;">Sauver</a>
+            <button class="secondary" data-id="${item.id}">Suppr.</button>
+          </div>
+        `;
+        card.querySelector("button").addEventListener("click", () => deleteCapture(item.id));
+        grid.appendChild(card);
+      });
+    }
+
+    renderGallery();
+  </script>
+</body>
+</html>
